@@ -15,7 +15,7 @@ use std::{
 use zed_extension_api::{
     self as zed, CodeLabel, CodeLabelSpan, DebugAdapterBinary, DebugTaskDefinition, Extension,
     LanguageServerId, LanguageServerInstallationStatus, StartDebuggingRequestArguments,
-    StartDebuggingRequestArgumentsRequest, Worktree,
+    StartDebuggingRequestArgumentsRequest, TaskContextFile, TaskDefinition, TaskVariable, Worktree,
     lsp::{Completion, CompletionKind},
     register_extension,
     serde_json::{Value, json},
@@ -153,6 +153,52 @@ impl Extension for Java {
             cached_lombok_path: None,
             integrations: None,
         }
+    }
+
+    fn associated_tasks(
+        &mut self,
+        _language_name: String,
+        _file: Option<&TaskContextFile>,
+        worktree: &Worktree,
+    ) -> zed_extension_api::Result<Vec<TaskDefinition>> {
+        let _testfile = worktree
+            .read_text_file("Main.java")
+            .unwrap_or("Nothing".to_string());
+        println!();
+        println!();
+        println!("{_language_name} associated tasks called");
+        println!();
+        println!();
+        let d = TaskDefinition {
+            label: "My dyn task".to_string(),
+            command: format!("echo $ZED_CUSTOM_JAVA_BIN"),
+            args: Vec::new(),
+            env: Vec::new(),
+            cwd: None,
+            use_new_terminal: None,
+            allow_concurrent_runs: Some(true),
+            reveal: None,
+            reveal_target: None,
+            hide: None,
+            shell: None,
+            show_summary: None,
+            show_command: None,
+            tags: Vec::new(),
+        };
+        Ok([d].into())
+    }
+
+    fn build_context(
+        &mut self,
+        _language_name: String,
+        _location: &zed_extension_api::TaskContextLocation,
+        worktree: &Worktree,
+    ) -> zed_extension_api::Result<Vec<zed_extension_api::TaskVariable>> {
+        Ok([TaskVariable {
+            name: "JAVA_BIN".to_string(),
+            value: worktree.which("java").unwrap_or("not found".to_string()),
+        }]
+        .into())
     }
 
     fn get_dap_binary(
