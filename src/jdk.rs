@@ -37,7 +37,7 @@ fn build_corretto_url(version: &str, platform: &str, arch: &str) -> String {
 fn get_architecture() -> zed::Result<String> {
     match zed::current_platform() {
         (_, Architecture::Aarch64) => Ok("aarch64".to_string()),
-        (_, Architecture::X86) => Ok("x86".to_string()),
+        // (_, Architecture::X86) => Ok("x86".to_string()),
         (_, Architecture::X8664) => Ok("x64".to_string()),
     }
 }

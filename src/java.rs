@@ -167,6 +167,9 @@ impl Extension for Java {
         println!();
         println!();
         println!("{_language_name} associated tasks called");
+        // println!("{:?}", _vars);
+        // println!("{:?}", _project_env);
+        // println!("{:?}", _location);
         println!();
         println!();
         let d = TaskDefinition {
@@ -191,13 +194,33 @@ impl Extension for Java {
     fn build_context(
         &mut self,
         _language_name: String,
+        _vars: Vec<TaskVariable>,
+        _project_env: std::option::Option<Vec<(std::string::String, std::string::String)>>,
         _location: &zed_extension_api::TaskContextLocation,
         worktree: &Worktree,
     ) -> zed_extension_api::Result<Vec<zed_extension_api::TaskVariable>> {
-        Ok([TaskVariable {
-            name: "JAVA_BIN".to_string(),
-            value: worktree.which("java").unwrap_or("not found".to_string()),
-        }]
+        println!();
+        println!();
+        println!("{_language_name} build_context called");
+        println!("{:?}", _vars);
+        println!("{:?}", _project_env);
+        println!("{:?}", _location);
+        println!();
+        println!();
+        Ok([
+            TaskVariable {
+                name: "JAVA_BIN".to_string(),
+                value: worktree.which("java").unwrap_or("not found".to_string()),
+            },
+            TaskVariable {
+                name: "ZED_FILE".to_string(),
+                value: "OVERRIDDEN!!!!".to_string(),
+            },
+            TaskVariable {
+                name: "java_method_name".to_string(),
+                value: "W00T!".to_string(),
+            },
+        ]
         .into())
     }
 
@@ -544,6 +567,116 @@ impl Extension for Java {
             }
             _ => None,
         })
+    }
+
+    fn language_server_initialization_options_schema(
+        &mut self,
+        _language_server_id: &LanguageServerId,
+        _worktree: &Worktree,
+    ) -> Option<serde_json::Value> {
+        None
+    }
+
+    fn language_server_workspace_configuration_schema(
+        &mut self,
+        _language_server_id: &LanguageServerId,
+        _worktree: &Worktree,
+    ) -> Option<serde_json::Value> {
+        None
+    }
+
+    fn language_server_additional_initialization_options(
+        &mut self,
+        _language_server_id: &LanguageServerId,
+        _target_language_server_id: &LanguageServerId,
+        _worktree: &Worktree,
+    ) -> zed_extension_api::Result<Option<serde_json::Value>> {
+        Ok(None)
+    }
+
+    fn language_server_additional_workspace_configuration(
+        &mut self,
+        _language_server_id: &LanguageServerId,
+        _target_language_server_id: &LanguageServerId,
+        _worktree: &Worktree,
+    ) -> zed_extension_api::Result<Option<serde_json::Value>> {
+        Ok(None)
+    }
+
+    fn label_for_symbol(
+        &self,
+        _language_server_id: &LanguageServerId,
+        _symbol: zed_extension_api::lsp::Symbol,
+    ) -> Option<CodeLabel> {
+        None
+    }
+
+    fn complete_slash_command_argument(
+        &self,
+        _command: zed_extension_api::SlashCommand,
+        _args: Vec<String>,
+    ) -> zed_extension_api::Result<Vec<zed_extension_api::SlashCommandArgumentCompletion>, String>
+    {
+        Ok(Vec::new())
+    }
+
+    fn run_slash_command(
+        &self,
+        _command: zed_extension_api::SlashCommand,
+        _args: Vec<String>,
+        _worktree: Option<&Worktree>,
+    ) -> zed_extension_api::Result<zed_extension_api::SlashCommandOutput, String> {
+        Err("`run_slash_command` not implemented".to_string())
+    }
+
+    fn context_server_command(
+        &mut self,
+        _context_server_id: &zed_extension_api::ContextServerId,
+        _project: &zed_extension_api::Project,
+    ) -> zed_extension_api::Result<zed_extension_api::Command> {
+        Err("`context_server_command` not implemented".to_string())
+    }
+
+    fn context_server_configuration(
+        &mut self,
+        _context_server_id: &zed_extension_api::ContextServerId,
+        _project: &zed_extension_api::Project,
+    ) -> zed_extension_api::Result<Option<zed_extension_api::ContextServerConfiguration>> {
+        Ok(None)
+    }
+
+    fn suggest_docs_packages(
+        &self,
+        _provider: String,
+    ) -> zed_extension_api::Result<Vec<String>, String> {
+        Ok(Vec::new())
+    }
+
+    fn index_docs(
+        &self,
+        _provider: String,
+        _package: String,
+        _database: &zed_extension_api::KeyValueStore,
+    ) -> zed_extension_api::Result<(), String> {
+        Err("`index_docs` not implemented".to_string())
+    }
+
+    fn dap_locator_create_scenario(
+        &mut self,
+        _locator_name: String,
+        _build_task: zed_extension_api::TaskTemplate,
+        _resolved_label: String,
+        _debug_adapter_name: String,
+    ) -> Option<zed_extension_api::DebugScenario> {
+        None
+    }
+
+    fn run_dap_locator(
+        &mut self,
+        _locator_name: String,
+        _build_task: zed_extension_api::TaskTemplate,
+    ) -> zed_extension_api::Result<zed_extension_api::DebugRequest, String> {
+        Err("`run_dap_locator` not implemented".to_string())
     }
 }
 

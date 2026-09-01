@@ -1,4 +1,17 @@
 [
+  {
+    "label": "Test dynamic task vars",
+    "command": "echo ${ZED_CUSTOM_JAVA_BIN:} && echo ${ZED_FILE:} && echo ${ZED_CUSTOM_ZED_FILE:} && echo ${ZED_CUSTOM_java_method_name}",
+    "use_new_terminal": false,
+    "reveal": "always",
+    "tags": ["java-main"],
+    "shell": {
+      "with_arguments": {
+        "program": "/bin/sh",
+        "args": ["-c"]
+      }
+    }
+  },
     {
       "label": "Run $ZED_CUSTOM_java_class_name",
       "command": "pkg=\"${ZED_CUSTOM_java_package_name:}\"; cls=\"$ZED_CUSTOM_java_class_name\"; if [ -n \"$pkg\" ]; then c=\"$pkg.$cls\"; else c=\"$cls\"; fi; if [ -f pom.xml ]; then ./mvnw clean compile exec:java -Dexec.mainClass=\"$c\"; elif [ -f gradlew ]; then ./gradlew run -PmainClass=\"$c\"; else find . -name '*.java' -not -path './bin/*' -not -path './target/*' -not -path './build/*' -print0 | xargs -0 javac -d bin && java -cp bin \"$c\"; fi;",
